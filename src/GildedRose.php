@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace GildedRose;
 
-use GildedRose\Updater\ItemUpdaterFactory;
+use GildedRose\Updater\ItemUpdaterRegistry;
 use InvalidArgumentException;
 
 final class GildedRose
@@ -12,7 +12,7 @@ final class GildedRose
     /** @var Item[] */
     private array $items;
 
-    private ItemUpdaterFactory $updaters;
+    private ItemUpdaterRegistry $updaters;
 
     /**
      * @param Item[] $items
@@ -26,7 +26,7 @@ final class GildedRose
         }
 
         $this->items = $items;
-        $this->updaters = new ItemUpdaterFactory();
+        $this->updaters = new ItemUpdaterRegistry();
     }
 
     public function updateQuality(): void

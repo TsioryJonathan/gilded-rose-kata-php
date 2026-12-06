@@ -26,13 +26,16 @@ php fixtures/texttest_fixture.php 10
 
 ## Design
 
-- `GildedRose::updateQuality()` only delegates: for each item, `ItemUpdaterFactory` picks an
+- `GildedRose::updateQuality()` only delegates: for each item, `ItemUpdaterRegistry` picks an
   `ItemUpdater` and applies it.
-- `BaseItemUpdater` holds the shared daily template (update quality, decrease `sellIn`, adjust once
-  expired) and the 0–50 quality bounds. Subclasses only define how quality evolves.
+- `ItemClassifier` (implemented by `NameBasedItemClassifier`) turns a name into an `ItemCategory`.
+  Name parsing, including the `Conjured` prefix, lives there and nowhere else.
+- `ItemUpdaterRegistry` maps a category to its rule; it does not know any item name.
+- `BaseItemUpdater` holds the shared daily template (final public `update()`, decrease `sellIn`,
+  adjust once expired) and the 0–50 quality bounds. Subclasses only define how quality evolves.
 - One updater per behaviour: `DegradingItemUpdater` (normal and conjured items, with a daily rate of 1
   or 2), `AgedBrieUpdater`, `BackstagePassUpdater` and `SulfurasUpdater`.
 - Items whose name starts with `Conjured` degrade twice as fast.
-- A new item type is added by writing an updater and registering it in `ItemUpdaterFactory`.
+- A new item type is added by adding a category, a classifier rule and an updater registration.
 - An inventory containing anything other than `Item` instances is rejected with an
   `InvalidArgumentException`.

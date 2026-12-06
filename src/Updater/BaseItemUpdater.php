@@ -16,7 +16,7 @@ abstract class BaseItemUpdater implements ItemUpdater
     private const MIN_QUALITY = 0;
     private const MAX_QUALITY = 50;
 
-    public function update(Item $item): void
+    final public function update(Item $item): void
     {
         $this->updateQualityForTheDay($item);
         $item->sellIn--;

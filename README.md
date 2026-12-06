@@ -10,8 +10,29 @@ composer install
 composer test
 ```
 
-Run the fixture for a number of days:
+Print the inventory for a number of days:
 
 ```sh
 php fixtures/texttest_fixture.php 10
 ```
+
+## Behaviour is covered first
+
+- `tests/GildedRoseTest.php` freezes the rules for normal items, Aged Brie, Sulfuras, backstage passes
+  and conjured items.
+- `tests/GoldenMasterTest.php` replays 3690 item scenarios over three days and compares the whole trace
+  with `tests/resources/golden-master.txt`. To regenerate the reference after an intended behaviour
+  change, run `UPDATE_GOLDEN=1 vendor/bin/phpunit --filter GoldenMasterTest`.
+
+## Design
+
+- `GildedRose::updateQuality()` only delegates: for each item, `ItemUpdaterFactory` picks an
+  `ItemUpdater` and applies it.
+- `BaseItemUpdater` holds the shared daily template (update quality, decrease `sellIn`, adjust once
+  expired) and the 0–50 quality bounds. Subclasses only define how quality evolves.
+- One updater per behaviour: `DegradingItemUpdater` (normal and conjured items, with a daily rate of 1
+  or 2), `AgedBrieUpdater`, `BackstagePassUpdater` and `SulfurasUpdater`.
+- Items whose name starts with `Conjured` degrade twice as fast.
+- A new item type is added by writing an updater and registering it in `ItemUpdaterFactory`.
+- An inventory containing anything other than `Item` instances is rejected with an
+  `InvalidArgumentException`.

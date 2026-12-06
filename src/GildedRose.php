@@ -26,41 +26,52 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name !== self::AGED_BRIE && $item->name !== self::BACKSTAGE_PASSES) {
-                if ($item->name !== self::SULFURAS) {
-                    $this->decreaseQuality($item);
-                }
-            } else {
-                $this->increaseQuality($item);
+            $this->updateItem($item);
+        }
+    }
 
-                if ($item->name === self::BACKSTAGE_PASSES) {
-                    if ($item->sellIn < self::BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
-                        $this->increaseQuality($item);
-                    }
+    private function updateItem(Item $item): void
+    {
+        if ($item->name === self::SULFURAS) {
+            return;
+        }
 
-                    if ($item->sellIn < self::BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
-                        $this->increaseQuality($item);
-                    }
-                }
-            }
+        $this->updateQualityForTheDay($item);
+        $item->sellIn--;
 
-            if ($item->name !== self::SULFURAS) {
-                $item->sellIn--;
-            }
+        if ($item->sellIn < 0) {
+            $this->updateQualityOnceExpired($item);
+        }
+    }
 
-            if ($item->sellIn < 0) {
-                if ($item->name !== self::AGED_BRIE) {
-                    if ($item->name !== self::BACKSTAGE_PASSES) {
-                        if ($item->name !== self::SULFURAS) {
-                            $this->decreaseQuality($item);
-                        }
-                    } else {
-                        $item->quality = self::MIN_QUALITY;
-                    }
-                } else {
-                    $this->increaseQuality($item);
-                }
-            }
+    private function updateQualityForTheDay(Item $item): void
+    {
+        match ($item->name) {
+            self::AGED_BRIE => $this->increaseQuality($item),
+            self::BACKSTAGE_PASSES => $this->increaseBackstagePassesQuality($item),
+            default => $this->decreaseQuality($item),
+        };
+    }
+
+    private function updateQualityOnceExpired(Item $item): void
+    {
+        match ($item->name) {
+            self::AGED_BRIE => $this->increaseQuality($item),
+            self::BACKSTAGE_PASSES => $this->resetQuality($item),
+            default => $this->decreaseQuality($item),
+        };
+    }
+
+    private function increaseBackstagePassesQuality(Item $item): void
+    {
+        $this->increaseQuality($item);
+
+        if ($item->sellIn < self::BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+            $this->increaseQuality($item);
+        }
+
+        if ($item->sellIn < self::BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+            $this->increaseQuality($item);
         }
     }
 
@@ -76,5 +87,10 @@ final class GildedRose
         if ($item->quality > self::MIN_QUALITY) {
             $item->quality--;
         }
+    }
+
+    private function resetQuality(Item $item): void
+    {
+        $item->quality = self::MIN_QUALITY;
     }
 }
